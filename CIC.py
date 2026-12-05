@@ -23,19 +23,43 @@
 # Также не облагаются налогом проценты по счетам эскроу. 
 # По валютным вкладам доход пересчитывается в рубли по официальному курсу ЦБ на дату выплаты процентов — и уже с этой суммы считается налог (при этом сам по себе рост курса валюты налогом не облагается). 
 
-# r_real = (r_initial - i) / (1 + i) - рассяет реальной ставки, где i - темп инфляции
+# r_real = (r_initial - i) / (1 + i) - расчет реальной ставки, где i - темп инфляции
 
 # Темп инфляции = ((ИПЦ текущий − ИПЦ базовый) / ИПЦ базовый) × 100% 
+import cbrapi as cbr
+import datetime as date
 
+def start_time():
+    start_time = date.date.today()
+    return start_time
 
+print(start_time())
+
+def get_current_key_rate_on_date(current_date) -> float:
+    start_date = (current_date - date.timedelta(days=30)).isoformat()
+    end_date = current_date.isoformat()
+    series = cbr.get_key_rate(start_date, end_date)
+    # Последнее значение — это ставка, действующая на текущий момент
+    rate_percent = series.iloc[-1]
+    return float(rate_percent) / 100
+print(get_current_key_rate_on_date(start_time()))
+
+#
 def percents(initial_contribution, annual_interest_rate, number_of_interest_calculations, period):
-    return
+    res = initial_contribution * (1 + (annual_interest_rate/number_of_interest_calculations))**(number_of_interest_calculations*period)
+    return res
+#
+# def inflation(consumer_price_index_current, cosumer_price_index_basic):
+#     return  ((consumer_price_index_current-cosumer_price_index_basic)/cosumer_price_index_basic)
+#
+def tax(current_key_interest, res):
+    limit_without_tax = 1_000_000 * current_key_interest
+    amount_of_tax = (res - limit_without_tax) * current_key_interest
+    return amount_of_tax
+#
+def resulting(amount_of_tax, res):
+    return res - amount_of_tax
 
-def tax():
-    ...
-
-def resulting():
-    ...
-
-def main():
-    ...
+#
+# def main():
+#     ...
